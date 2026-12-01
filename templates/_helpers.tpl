@@ -332,11 +332,23 @@ for users looking to use this chart with Consul Helm.
               exit 1;
             fi;
 {{- end }}
+{{- include "vault.ipv6ApiAddr" . }}
             /usr/local/bin/docker-entrypoint.sh vault server -config=/tmp/storageconfig.hcl {{ .Values.server.extraArgs }}
    {{ else if eq .mode "dev" }}
           - |
+{{- include "vault.ipv6ApiAddr" . }}
             /usr/local/bin/docker-entrypoint.sh vault server -dev {{ .Values.server.extraArgs }}
   {{ end }}
+{{- end -}}
+
+{{/*
+The default VAULT_API_ADDR is "<scheme>://$(POD_IP):8200". An IPv6 address must be
+wrapped in brackets to be a valid URL, and Kubernetes can't do that in the env block,
+so the container start script does it. It only changes the value when POD_IP is IPv6
+and VAULT_API_ADDR is still the default, so a value set by the user is never replaced.
+*/}}
+{{- define "vault.ipv6ApiAddr" }}
+            case "${POD_IP}" in *:*) if [ "${VAULT_API_ADDR}" = "{{ include "vault.scheme" . }}://${POD_IP}:8200" ]; then export VAULT_API_ADDR="{{ include "vault.scheme" . }}://[${POD_IP}]:8200"; fi;; esac;
 {{- end -}}
 
 {{/*

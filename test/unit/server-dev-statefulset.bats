@@ -459,3 +459,13 @@ load _helpers
        yq -r '.spec.template.spec.containers[0].args[0]' | tee /dev/stderr)
   [[ "${actual}" = *"foobar"* ]]
 }
+
+@test "server/dev-StatefulSet: api addr brackets an IPv6 Pod IP by default" {
+  cd `chart_dir`
+  local actual=$(helm template \
+      --show-only templates/server-statefulset.yaml \
+      --set 'server.dev.enabled=true' \
+      . | tee /dev/stderr |
+       yq -r '.spec.template.spec.containers[0].args[0]' | tee /dev/stderr)
+  [[ "${actual}" == *'if [ "${VAULT_API_ADDR}" = "http://${POD_IP}:8200" ]; then export VAULT_API_ADDR="http://[${POD_IP}]:8200"; fi'* ]]
+}

@@ -2101,3 +2101,12 @@ load _helpers
       yq -r '.spec.volumeClaimTemplates[0].metadata.labels["vaultIsAwesome"]' | tee /dev/stderr)
   [ "${actual}" = "true" ]
 }
+
+@test "server/standalone-StatefulSet: api addr brackets an IPv6 Pod IP by default" {
+  cd `chart_dir`
+  local actual=$(helm template \
+      --show-only templates/server-statefulset.yaml \
+      . | tee /dev/stderr |
+      yq -r '.spec.template.spec.containers[0].args[0]' | tee /dev/stderr)
+  [[ "${actual}" == *'if [ "${VAULT_API_ADDR}" = "http://${POD_IP}:8200" ]; then export VAULT_API_ADDR="http://[${POD_IP}]:8200"; fi'* ]]
+}
