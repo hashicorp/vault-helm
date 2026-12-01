@@ -2,7 +2,7 @@
 
 Bug Fixes:
 
-* Wrap an IPv6 Pod IP in brackets in the default `VAULT_API_ADDR`, so Vault starts on IPv6-only clusters [#1193](https://github.com/hashicorp/vault-helm/issues/1193)
+* Wrap an IPv6 Pod IP in brackets in the default `VAULT_API_ADDR`, so Vault starts on IPv6-only clusters [#1228](https://github.com/hashicorp/vault-helm/pull/1228)
 
 ## 0.35.0 (November 27, 2026)
 
