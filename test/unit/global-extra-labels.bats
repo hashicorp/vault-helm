@@ -475,6 +475,30 @@ EOF
   '
 }
 
+@test "global/extraLabels: every resource follows its component with Enterprise enabled" {
+  cd `chart_dir`
+  run render_every_template \
+      --set 'server.enterprise.enabled=true' \
+      --set-string 'server.enterprise.image.tag=7.7.7-ent' \
+      --set-string 'injector.image.tag=9.9.9' \
+      --set-string 'csi.image.tag=8.8.8'
+  [ "$status" -eq 0 ]
+  echo "$output" | awk '
+    /^# Source: vault\/templates\// {
+      expected = "7.7.7-ent"
+      if ($0 ~ /\/injector-/) expected = "9.9.9"
+      if ($0 ~ /\/csi-/) expected = "8.8.8"
+    }
+    /^    app.kubernetes.io\/version:/ {
+      actual = $2
+      gsub(/"/, "", actual)
+      if (actual != expected) exit 1
+      count++
+    }
+    END { if (count == 0) exit 1 }
+  '
+}
+
 @test "global/extraLabels: injector PSP resources use the injector image version" {
   cd `chart_dir`
   for template in injector-psp injector-psp-role injector-psp-rolebinding; do

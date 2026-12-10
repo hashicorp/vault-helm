@@ -1,3 +1,9 @@
+## Unreleased
+
+Features:
+
+* Add `server.enterprise.enabled` to opt in to Vault Enterprise server and agent images [#1229](https://github.com/hashicorp/vault-helm/pull/1229)
+
 ## 0.35.0 (November 27, 2026)
 
 Changes:

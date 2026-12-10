@@ -37,6 +37,30 @@ $ helm repo add hashicorp https://helm.releases.hashicorp.com
 $ helm install vault hashicorp/vault
 ```
 
+### Vault Enterprise
+
+Create a Kubernetes Secret containing your Enterprise license in the Vault
+namespace, then opt in to the Enterprise server and agent images:
+
+```console
+$ kubectl create secret generic vault-ent-license -n vault --from-file=license=/path/to/license
+$ helm install vault hashicorp/vault -n vault \
+    --set server.enterprise.enabled=true \
+    --set server.enterpriseLicense.secretName=vault-ent-license
+```
+
+In the OpenShift web console, set `server.enterprise.enabled` to `true` and
+`server.enterpriseLicense.secretName` to the Secret name in the chart's YAML
+view. Preserve the other OpenShift-specific values.
+
+The flag selects `server.enterprise.image`,
+`server.enterprise.injectorAgentImage`, and `server.enterprise.csiAgentImage`
+instead of the corresponding standard image repository and tag settings.
+Customize those Enterprise settings for private registries or different image
+versions. Existing image pull policies still apply. The Enterprise image defaults
+use Docker Hub even on OpenShift; select an appropriate image for your registry
+and platform if needed. The injector and CSI provider images are unchanged.
+
 Please see the many options supported in the `values.yaml` file. These are also
 fully documented directly on the [Vault
 website](https://developer.hashicorp.com/vault/docs/platform/k8s/helm) along with more

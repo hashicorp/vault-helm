@@ -391,6 +391,21 @@ server:
   # See vault.mode in _helpers.tpl for implementation details.
   enabled: "-"
 
+  # When enabled, use the Enterprise images below for the server and both
+  # Vault agents instead of server.image, injector.agentImage, and
+  # csi.agent.image. Existing image pull policies still apply.
+  enterprise:
+    enabled: false
+    image:
+      repository: "hashicorp/vault-enterprise"
+      tag: "2.2.2-ent"
+    injectorAgentImage:
+      repository: "hashicorp/vault-enterprise"
+      tag: "2.2.2-ent"
+    csiAgentImage:
+      repository: "hashicorp/vault-enterprise"
+      tag: "2.2.2-ent"
+
   # [Enterprise Only] This value refers to a Kubernetes secret that you have
   # created that contains your enterprise license. If you are not using an
   # enterprise image or if you plan to introduce the license key via another

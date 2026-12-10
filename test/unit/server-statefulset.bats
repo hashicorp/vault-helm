@@ -37,6 +37,73 @@ load _helpers
 
 #--------------------------------------------------------------------
 
+@test "server/enterprise: opt-in selects Enterprise images and license" {
+  cd `chart_dir`
+  run helm template vault . \
+      --set 'server.enterprise.enabled=true' \
+      --set 'server.enterpriseLicense.secretName=vault-license' \
+      --set 'csi.enabled=true'
+  [ "$status" -eq 0 ]
+
+  local server_image=$(yq -r '.server.enterprise.image.repository + ":" + .server.enterprise.image.tag' values.yaml)
+  local injector_image=$(yq -r '.server.enterprise.injectorAgentImage.repository + ":" + .server.enterprise.injectorAgentImage.tag' values.yaml)
+  local csi_image=$(yq -r '.server.enterprise.csiAgentImage.repository + ":" + .server.enterprise.csiAgentImage.tag' values.yaml)
+  [ "$(echo "$output" | yq -r 'select(.kind == "StatefulSet") | .spec.template.spec.containers[0].image')" = "$server_image" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "Pod" and .metadata.annotations."helm.sh/hook" == "test") | .spec.containers[0].image')" = "$server_image" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "Deployment") | .spec.template.spec.containers[0].env[] | select(.name == "AGENT_INJECT_VAULT_IMAGE") | .value')" = "$injector_image" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "DaemonSet") | .spec.template.spec.containers[] | select(.name == "vault-agent") | .image')" = "$csi_image" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "StatefulSet") | .spec.template.spec.volumes[] | select(.secret.secretName == "vault-license") | .secret.secretName')" = "vault-license" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "StatefulSet") | .spec.template.spec.containers[0].env[] | select(.name == "VAULT_LICENSE_PATH") | .value')" = "/vault/license/license" ]
+}
+
+@test "server/enterprise: disabled preserves independent standard image overrides" {
+  cd `chart_dir`
+  run helm template vault . --set 'csi.enabled=true' \
+      --set 'server.image.repository=example/server' --set 'server.image.tag=server-tag' \
+      --set 'injector.agentImage.repository=example/injector-agent' --set 'injector.agentImage.tag=injector-tag' \
+      --set 'csi.agent.image.repository=example/csi-agent' --set 'csi.agent.image.tag=csi-tag'
+  [ "$status" -eq 0 ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "StatefulSet") | .spec.template.spec.containers[0].image')" = "example/server:server-tag" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "Deployment") | .spec.template.spec.containers[0].env[] | select(.name == "AGENT_INJECT_VAULT_IMAGE") | .value')" = "example/injector-agent:injector-tag" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "DaemonSet") | .spec.template.spec.containers[] | select(.name == "vault-agent") | .image')" = "example/csi-agent:csi-tag" ]
+}
+
+@test "server/enterprise: independent image overrides take precedence on OpenShift" {
+  cd `chart_dir`
+  run helm template vault . -f values.openshift.yaml --set 'csi.enabled=true' \
+      --set 'server.enterprise.enabled=true' \
+      --set 'server.enterprise.image.repository=example/server' --set 'server.enterprise.image.tag=server-ent' \
+      --set 'server.enterprise.injectorAgentImage.repository=example/injector-agent' --set 'server.enterprise.injectorAgentImage.tag=injector-ent' \
+      --set 'server.enterprise.csiAgentImage.repository=example/csi-agent' --set 'server.enterprise.csiAgentImage.tag=csi-ent'
+  [ "$status" -eq 0 ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "StatefulSet") | .spec.template.spec.containers[0].image')" = "example/server:server-ent" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "StatefulSet") | .metadata.labels."app.kubernetes.io/version"')" = "server-ent" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "Pod" and .metadata.annotations."helm.sh/hook" == "test") | .spec.containers[0].image')" = "example/server:server-ent" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "Deployment") | .spec.template.spec.containers[0].env[] | select(.name == "AGENT_INJECT_VAULT_IMAGE") | .value')" = "example/injector-agent:injector-ent" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "DaemonSet") | .spec.template.spec.containers[] | select(.name == "vault-agent") | .image')" = "example/csi-agent:csi-ent" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "Deployment") | .spec.template.spec.containers[0].image')" = "registry.connect.redhat.com/hashicorp/vault-k8s:1.8.0-ubi" ]
+}
+
+@test "server/enterprise: OpenShift uses standard Enterprise images by default" {
+  cd `chart_dir`
+  run helm template vault . -f values.openshift.yaml \
+      --set 'server.enterprise.enabled=true' --set 'csi.enabled=true'
+  [ "$status" -eq 0 ]
+  local server_image=$(yq -r '.server.enterprise.image.repository + ":" + .server.enterprise.image.tag' values.yaml)
+  local injector_image=$(yq -r '.server.enterprise.injectorAgentImage.repository + ":" + .server.enterprise.injectorAgentImage.tag' values.yaml)
+  local csi_image=$(yq -r '.server.enterprise.csiAgentImage.repository + ":" + .server.enterprise.csiAgentImage.tag' values.yaml)
+  [ "$(echo "$output" | yq -r 'select(.kind == "StatefulSet") | .spec.template.spec.containers[0].image')" = "$server_image" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "Deployment") | .spec.template.spec.containers[0].env[] | select(.name == "AGENT_INJECT_VAULT_IMAGE") | .value')" = "$injector_image" ]
+  [ "$(echo "$output" | yq -r 'select(.kind == "DaemonSet") | .spec.template.spec.containers[] | select(.name == "vault-agent") | .image')" = "$csi_image" ]
+}
+
+@test "server/enterprise: empty Enterprise image tag is rejected" {
+  cd `chart_dir`
+  run helm template vault . --set 'server.enterprise.enabled=true' --set 'server.enterprise.image.tag='
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"server.enterprise.image.tag is required"* ]]
+}
+
 @test "server/standalone-StatefulSet: default server.standalone.enabled" {
   cd `chart_dir`
   local actual=$(helm template \
