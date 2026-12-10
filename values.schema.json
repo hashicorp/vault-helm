@@ -1,6 +1,19 @@
 {
     "$schema": "https://json-schema.org/draft-07/schema#",
     "type": "object",
+    "definitions": {
+        "enterpriseImage": {
+            "type": "object",
+            "properties": {
+                "repository": {
+                    "type": "string"
+                },
+                "tag": {
+                    "type": "string"
+                }
+            }
+        }
+    },
     "properties": {
         "csi": {
             "type": "object",
@@ -745,6 +758,23 @@
                         "boolean",
                         "string"
                     ]
+                },
+                "enterprise": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean"
+                        },
+                        "image": {
+                            "$ref": "#/definitions/enterpriseImage"
+                        },
+                        "injectorAgentImage": {
+                            "$ref": "#/definitions/enterpriseImage"
+                        },
+                        "csiAgentImage": {
+                            "$ref": "#/definitions/enterpriseImage"
+                        }
+                    }
                 },
                 "enterpriseLicense": {
                     "type": "object",

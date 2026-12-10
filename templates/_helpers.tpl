@@ -43,6 +43,38 @@ Allow the release namespace to be overridden
 {{- default .Release.Namespace .Values.global.namespace -}}
 {{- end -}}
 
+{{- define "vault.serverImageTag" -}}
+{{- if .Values.server.enterprise.enabled -}}
+{{- required "server.enterprise.image.tag is required" .Values.server.enterprise.image.tag -}}
+{{- else -}}
+{{- .Values.server.image.tag -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "vault.serverImage" -}}
+{{- if .Values.server.enterprise.enabled -}}
+{{- printf "%s:%s" (required "server.enterprise.image.repository is required" .Values.server.enterprise.image.repository) (include "vault.serverImageTag" .) -}}
+{{- else -}}
+{{- printf "%s:%s" .Values.server.image.repository (.Values.server.image.tag | default "latest") -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "vault.injectorAgentImage" -}}
+{{- if .Values.server.enterprise.enabled -}}
+{{- printf "%s:%s" (required "server.enterprise.injectorAgentImage.repository is required" .Values.server.enterprise.injectorAgentImage.repository) (required "server.enterprise.injectorAgentImage.tag is required" .Values.server.enterprise.injectorAgentImage.tag) -}}
+{{- else -}}
+{{- printf "%s:%s" .Values.injector.agentImage.repository .Values.injector.agentImage.tag -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "vault.csiAgentImage" -}}
+{{- if .Values.server.enterprise.enabled -}}
+{{- printf "%s:%s" (required "server.enterprise.csiAgentImage.repository is required" .Values.server.enterprise.csiAgentImage.repository) (required "server.enterprise.csiAgentImage.tag is required" .Values.server.enterprise.csiAgentImage.tag) -}}
+{{- else -}}
+{{- printf "%s:%s" .Values.csi.agent.image.repository .Values.csi.agent.image.tag -}}
+{{- end -}}
+{{- end -}}
+
 {{/*
 Labels shared by every resource the chart renders.
 
