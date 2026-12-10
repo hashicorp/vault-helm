@@ -1,3 +1,9 @@
+## Unreleased
+
+Features:
+
+* Add an opt-in `values.enterprise.yaml` override for Vault Enterprise images and license configuration [#1229](https://github.com/hashicorp/vault-helm/pull/1229)
+
 ## 0.35.0 (November 27, 2026)
 
 Changes:
