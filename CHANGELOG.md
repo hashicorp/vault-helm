@@ -2,7 +2,7 @@
 
 Improvements:
 
-* Document that `serverTelemetry.serviceMonitor.matchLabels` must be set when `server.service.active.enabled` is `false` in HA mode, since the default `vault-active` selector then matches no service
+* Document that `serverTelemetry.serviceMonitor.matchLabels` must be set when `server.service.active.enabled` is `false` in HA mode, since the default `vault-active` selector then matches no service [#1231](https://github.com/hashicorp/vault-helm/pull/1231)
 
 ## 0.35.0 (November 27, 2026)
 
