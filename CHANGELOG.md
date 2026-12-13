@@ -1,3 +1,9 @@
+## Unreleased
+
+Bug Fixes:
+
+* Add `standbyok=true` and `perfstandbyok=true` to the server readiness probe in `values.openshift.yaml`, so unsealed standby pods in HA mode are marked ready and the PodDisruptionBudget can be met
+
 ## 0.35.0 (November 27, 2026)
 
 Changes:

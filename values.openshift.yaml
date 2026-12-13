@@ -21,7 +21,7 @@ server:
     tag: "2.2.2-ubi"
 
   readinessProbe:
-    path: "/v1/sys/health?uninitcode=204"
+    path: "/v1/sys/health?uninitcode=204&standbyok=true&perfstandbyok=true"
 
 csi:
   image:
