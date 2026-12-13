@@ -1,3 +1,9 @@
+## Unreleased
+
+Improvements:
+
+* Document that `serverTelemetry.serviceMonitor.matchLabels` must be set when `server.service.active.enabled` is `false` in HA mode, since the default `vault-active` selector then matches no service
+
 ## 0.35.0 (November 27, 2026)
 
 Changes:
