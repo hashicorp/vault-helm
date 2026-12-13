@@ -1474,6 +1474,8 @@ serverTelemetry:
     # matchLabels configures the service selector labels for the ServiceMonitor.
     # By default, the ServiceMonitor targets services with:
     #   - HA mode: vault-active: "true" (scrapes the raft leader only)
+    #     This service is only created when server.service.active.enabled is true.
+    #     If you disable it, set matchLabels yourself, or nothing is scraped.
     #   - Standalone mode: vault-internal: "true"
     #
     # To scrape metrics from all Vault pods including standbys (Enterprise only):
