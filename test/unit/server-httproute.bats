@@ -106,6 +106,17 @@ load _helpers
   [ "${actual}" = '/foo/' ]
 }
 
+@test "server/httproute: renders Gateway API defaults for the Vault backend" {
+  cd `chart_dir`
+  local actual=$(helm template \
+      --show-only templates/server-httproute.yaml \
+      --set 'server.httproute.enabled=true' \
+      --set 'server.httproute.parentRefs[0].name=test-gateway' \
+      . | tee /dev/stderr |
+      yq -r '.spec.rules[0].backendRefs[0] | .group == "" and .kind == "Service" and .weight == 1' | tee /dev/stderr)
+  [ "${actual}" = "true" ]
+}
+
 # spec.rules[0].backendRefs[0].name is always populated (non-empty) when the route is rendered.
 @test "server/httproute: vault backend should be added when I specify a path" {
   cd `chart_dir`
