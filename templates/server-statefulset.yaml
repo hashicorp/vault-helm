@@ -205,6 +205,26 @@ spec:
             successThreshold: {{ .Values.server.livenessProbe.successThreshold }}
             timeoutSeconds: {{ .Values.server.livenessProbe.timeoutSeconds }}
           {{- end }}
+          {{- if .Values.server.startupProbe.enabled }}
+          startupProbe:
+            {{- if .Values.server.startupProbe.execCommand }}
+            exec:
+              command:
+                {{- range (.Values.server.startupProbe.execCommand) }}
+                - {{ . | quote }}
+                {{- end }}
+            {{- else }}
+            httpGet:
+              path: {{ .Values.server.startupProbe.path | quote }}
+              port: {{ .Values.server.startupProbe.port }}
+              scheme: {{ include "vault.scheme" . | upper }}
+            {{- end }}
+            failureThreshold: {{ .Values.server.startupProbe.failureThreshold }}
+            initialDelaySeconds: {{ .Values.server.startupProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.server.startupProbe.periodSeconds }}
+            successThreshold: {{ .Values.server.startupProbe.successThreshold }}
+            timeoutSeconds: {{ .Values.server.startupProbe.timeoutSeconds }}
+          {{- end }}
           lifecycle:
             # Vault container doesn't receive SIGTERM from Kubernetes
             # and after the grace period ends, Kube sends SIGKILL.  This

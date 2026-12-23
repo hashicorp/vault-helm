@@ -1,3 +1,9 @@
+## Unreleased
+
+Features:
+
+* server: Add configurable `server.startupProbe`, disabled by default
+
 ## 0.35.0 (November 27, 2026)
 
 Changes:
