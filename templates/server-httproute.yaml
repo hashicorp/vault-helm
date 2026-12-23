@@ -42,8 +42,11 @@ spec:
     {{- tpl (toYaml .Values.server.httproute.additionalRules) $ | nindent 4 }}
     {{- end }}
     - backendRefs:
-        - name: {{ $serviceName }}
+        - group: ""
+          kind: Service
+          name: {{ $serviceName }}
           port: {{ $servicePort }}
+          weight: 1
       {{- with .Values.server.httproute.filters }}
       filters:
         {{- toYaml . | nindent 8 }}

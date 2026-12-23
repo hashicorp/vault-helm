@@ -1,3 +1,9 @@
+## Unreleased
+
+Bug Fixes:
+
+* Render the Gateway API defaults for `group`, `kind`, and `weight` on the Vault HTTPRoute backend to avoid spurious Argo CD diffs [#1200](https://github.com/hashicorp/vault-helm/issues/1200)
+
 ## 0.35.0 (November 27, 2026)
 
 Changes:
