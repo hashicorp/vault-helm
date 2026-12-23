@@ -650,6 +650,30 @@ server:
     successThreshold: 1
     # Number of seconds after which the probe times out.
     timeoutSeconds: 3
+  # Used to enable a startupProbe for the pods. The livenessProbe and readinessProbe
+  # do not run until it succeeds, which protects servers that are slow to unseal.
+  startupProbe:
+    enabled: false
+    # Used to define a startup exec command. If provided, exec is preferred to httpGet (path) as the startupProbe handler.
+    execCommand: []
+    # - /bin/sh
+    # - -c
+    # - /vault/userconfig/mystartupscript/run.sh
+    # Path for the startupProbe to use httpGet as the startupProbe handler
+    path: "/v1/sys/health?standbyok=true"
+    # Port number on which startupProbe will be checked if httpGet is used as the startupProbe handler
+    port: 8200
+    # When a probe fails, Kubernetes will try failureThreshold times before giving up
+    failureThreshold: 60
+    # Number of seconds after the container has started before probe initiates
+    initialDelaySeconds: 5
+    # How often (in seconds) to perform the probe
+    periodSeconds: 5
+    # Minimum consecutive successes for the probe to be considered successful after having failed.
+    # Kubernetes requires this to be 1 for startup probes.
+    successThreshold: 1
+    # Number of seconds after which the probe times out.
+    timeoutSeconds: 3
 
   # Optional duration in seconds the pod needs to terminate gracefully.
   # See: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/
